@@ -1,6 +1,7 @@
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { readdir, readFile } from 'fs/promises';
 import { join, basename } from 'path';
+import { Logger } from './Logger';
 
 export interface S3Config {
   accessKeyId: string;
@@ -13,8 +14,10 @@ export class S3Uploader {
   private s3Client: S3Client;
   private bucket: string;
   private tmpDir: string;
+  private logger: Logger;
 
-  constructor(tmpDir?: string) {
+  constructor(logger: Logger, tmpDir?: string) {
+    this.logger = logger;
     const config = this.loadConfig();
 
     this.s3Client = new S3Client({
@@ -62,7 +65,7 @@ export class S3Uploader {
     const fileName = basename(filePath);
     const key = this.generateS3Key(fileName);
 
-    console.log(`Uploading ${fileName} to s3://${this.bucket}/${key}...`);
+    this.logger.info('Uploading file to S3', { fileName, bucket: this.bucket, key });
 
     try {
       const fileContent = await readFile(filePath);
@@ -74,7 +77,7 @@ export class S3Uploader {
       });
 
       await this.s3Client.send(command);
-      console.log(`Successfully uploaded ${fileName} to S3`);
+      this.logger.info('S3 upload completed', { fileName, key });
 
       return key;
     } catch (error) {
@@ -83,13 +86,13 @@ export class S3Uploader {
   }
 
   async uploadAllFiles(): Promise<string[]> {
-    console.log(`Scanning ${this.tmpDir} for files...`);
+    this.logger.info('Scanning directory for files', { directory: this.tmpDir });
 
     try {
       const files = await readdir(this.tmpDir);
       const uploadedKeys: string[] = [];
 
-      console.log(`Found ${files.length} files to upload`);
+      this.logger.info('Local files discovered', { fileCount: files.length });
 
       for (const file of files) {
         const filePath = join(this.tmpDir, file);
@@ -98,7 +101,7 @@ export class S3Uploader {
           const key = await this.uploadFile(filePath);
           uploadedKeys.push(key);
         } catch (error) {
-          console.error(`Error uploading ${file}:`, error);
+          this.logger.error('File upload failed', { fileName: file, error: String(error) });
         }
       }
 

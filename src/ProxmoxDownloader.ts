@@ -2,6 +2,7 @@ import { exec } from 'child_process';
 import { promisify } from 'util';
 import { mkdir, access } from 'fs/promises';
 import { join } from 'path';
+import { Logger } from './Logger';
 
 const execAsync = promisify(exec);
 
@@ -14,8 +15,10 @@ export interface ProxmoxConfig {
 export class ProxmoxDownloader {
   private config: ProxmoxConfig;
   private tmpDir: string;
+  private logger: Logger;
 
-  constructor() {
+  constructor(logger: Logger) {
+    this.logger = logger;
     this.config = this.loadConfig();
     this.tmpDir = join(__dirname, '..', 'tmp');
   }
@@ -43,7 +46,7 @@ export class ProxmoxDownloader {
       await access(this.tmpDir);
     } catch {
       await mkdir(this.tmpDir, { recursive: true });
-      console.log(`Created tmp directory: ${this.tmpDir}`);
+      this.logger.info('Created temporary directory', { path: this.tmpDir });
     }
   }
 
@@ -73,11 +76,11 @@ export class ProxmoxDownloader {
     const localPath = join(this.tmpDir, remoteFileName);
     const command = this.buildSshpassCommand(remoteFileName, localPath);
 
-    console.log(`Downloading ${remoteFileName}...`);
+    this.logger.info('Downloading file from remote server', { fileName: remoteFileName });
 
     try {
       await execAsync(command);
-      console.log(`Successfully downloaded ${remoteFileName} to ${localPath}`);
+      this.logger.info('File download completed', { fileName: remoteFileName, localPath });
       return localPath;
     } catch (error) {
       throw new Error(`Failed to download ${remoteFileName}: ${error}`);
@@ -88,7 +91,7 @@ export class ProxmoxDownloader {
     await this.ensureTmpDirectory();
 
     const files = await this.listRemoteFiles();
-    console.log(`Found ${files.length} files on remote server`);
+    this.logger.info('Remote files discovery completed', { fileCount: files.length });
 
     const downloadedFiles: string[] = [];
 
@@ -97,7 +100,7 @@ export class ProxmoxDownloader {
         const localPath = await this.downloadFile(file);
         downloadedFiles.push(localPath);
       } catch (error) {
-        console.error(`Error downloading ${file}:`, error);
+        this.logger.error('File download failed', { fileName: file, error: String(error) });
       }
     }
 

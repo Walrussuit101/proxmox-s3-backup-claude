@@ -1,25 +1,37 @@
 import { ProxmoxDownloader } from './ProxmoxDownloader';
 import { S3Uploader } from './S3Uploader';
+import { Logger } from './Logger';
 
 async function main() {
+  const logger = new Logger();
+  await logger.initialize();
+
   try {
-    const downloader = new ProxmoxDownloader();
-    const uploader = new S3Uploader();
+    const downloader = new ProxmoxDownloader(logger);
+    const uploader = new S3Uploader(logger);
 
-    console.log('Listing remote files...');
+    logger.info('Starting remote file listing operation');
     const files = await downloader.listRemoteFiles();
-    console.log('Remote files:', files);
+    logger.info('Remote file listing completed', { files });
 
-    console.log('\nDownloading all files...');
+    logger.info('Starting file download operation');
     const downloadedFiles = await downloader.downloadAllFiles();
-    console.log(`\nDownloaded ${downloadedFiles.length} files to ${downloader.getTmpDirectory()}`);
+    logger.info('File download operation completed', {
+      downloadedCount: downloadedFiles.length,
+      directory: downloader.getTmpDirectory()
+    });
 
-    console.log('\nUploading files to S3...');
+    logger.info('Starting S3 upload operation');
     const uploadedKeys = await uploader.uploadAllFiles();
-    console.log(`\nSuccessfully uploaded ${uploadedKeys.length} files to S3`);
-    console.log('Uploaded files:', uploadedKeys);
+    logger.info('S3 upload operation completed', {
+      uploadedCount: uploadedKeys.length,
+      keys: uploadedKeys
+    });
+
+    await logger.close();
   } catch (error) {
-    console.error('Error:', error);
+    logger.error('Operation failed', { error: String(error) });
+    await logger.close();
     process.exit(1);
   }
 }
