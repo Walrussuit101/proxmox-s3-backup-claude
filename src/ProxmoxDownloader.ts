@@ -8,7 +8,6 @@ const execAsync = promisify(exec);
 export interface ProxmoxConfig {
   host: string;
   user: string;
-  password: string;
   remotePath: string;
 }
 
@@ -24,10 +23,9 @@ export class ProxmoxDownloader {
   private loadConfig(): ProxmoxConfig {
     const host = process.env.PROXMOX_HOST;
     const user = process.env.PROXMOX_USER;
-    const password = process.env.PROXMOX_PASSWORD;
     const remotePath = process.env.PROXMOX_REMOTE_PATH;
 
-    if (!host || !user || !password || !remotePath) {
+    if (!host || !user || !process.env.SSHPASS || !remotePath) {
       throw new Error(
         'Missing required environment variables. Please check your .env file.'
       );
@@ -36,7 +34,6 @@ export class ProxmoxDownloader {
     return {
       host,
       user,
-      password,
       remotePath,
     };
   }
@@ -51,16 +48,16 @@ export class ProxmoxDownloader {
   }
 
   private buildSshpassCommand(remoteFile: string, localPath: string): string {
-    const { host, user, password, remotePath } = this.config;
+    const { host, user, remotePath } = this.config;
     const remoteFilePath = `${remotePath}/${remoteFile}`;
 
-    return `sshpass -p${password} scp ${user}@${host}:${remoteFilePath} ${localPath}`;
+    return `sshpass -e scp ${user}@${host}:${remoteFilePath} ${localPath}`;
   }
 
   async listRemoteFiles(): Promise<string[]> {
-    const { host, user, password, remotePath } = this.config;
+    const { host, user, remotePath } = this.config;
 
-    const command = `sshpass -p${password} ssh ${user}@${host} "ls -1 ${remotePath}"`;
+    const command = `sshpass -e ssh ${user}@${host} "ls -1 ${remotePath}"`;
 
     try {
       const { stdout } = await execAsync(command);
