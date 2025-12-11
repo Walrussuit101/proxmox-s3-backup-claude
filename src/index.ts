@@ -1,9 +1,10 @@
 import { ProxmoxDownloader } from './ProxmoxDownloader';
 import { S3Uploader } from './S3Uploader';
 import { Logger } from './Logger';
+import { join } from 'path';
 
 async function main() {
-  const logger = new Logger();
+  const logger = new Logger(join(__dirname, '..', 'logs'));
   await logger.initialize();
 
   try {

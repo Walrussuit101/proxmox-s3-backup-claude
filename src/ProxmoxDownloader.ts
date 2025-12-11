@@ -23,7 +23,7 @@ export interface ProxmoxConfig {
  *
  * **Usage:**
  * ```typescript
- * const logger = new Logger();
+ * const logger = new Logger('./logs');
  * await logger.initialize();
  * const downloader = new ProxmoxDownloader(logger);
  * const files = await downloader.downloadAllFiles();

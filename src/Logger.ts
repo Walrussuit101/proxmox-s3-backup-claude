@@ -17,14 +17,14 @@ enum LogLevel {
  *
  * **Usage:**
  * ```typescript
- * const logger = new Logger();
+ * const logger = new Logger('./logs'); // Optional: specify log directory
  * await logger.initialize(); // Must call before logging
  * logger.info('Backup started', { vmid: 100 });
  * await logger.close(); // Call when done to flush buffers
  * ```
  *
  * **Features:**
- * - Creates timestamped log files in ../logs directory
+ * - Creates timestamped log files in specified directory (defaults to '../logs')
  * - Writes to both file and console simultaneously
  * - Supports structured logging with optional data objects
  * - ISO 8601 timestamps for each log entry
@@ -45,10 +45,12 @@ export class Logger {
    * **Note:** The log file is not created until `initialize()` is called.
    * The timestamp is generated at construction time, so multiple instances
    * created in the same second will have the same filename (last one wins).
+   *
+   * @param logDir - Optional directory path for log files. Defaults to '../logs' relative to module location.
    */
-  constructor() {
+  constructor(logDir?: string) {
     const timestamp = this.generateTimestamp();
-    this.logsDir = join(__dirname, '..', 'logs');
+    this.logsDir = logDir ?? join(__dirname, '..', 'logs');
     this.logFilePath = join(this.logsDir, `${timestamp}.log`);
   }
 

@@ -22,7 +22,7 @@ export interface S3Config {
  *
  * **Usage:**
  * ```typescript
- * const logger = new Logger();
+ * const logger = new Logger('./logs');
  * await logger.initialize();
  * const uploader = new S3Uploader(logger);
  * const keys = await uploader.uploadAllFiles();

@@ -6,7 +6,7 @@ import { join } from 'path';
 
 describe('Logger', () => {
   let logger: Logger;
-  const testLogsDir = join(__dirname, '..', 'logs');
+  const testLogsDir = join(__dirname, '..', 'test-logs');
   let consoleLogMock: any;
   let consoleErrorMock: any;
 
@@ -20,7 +20,7 @@ describe('Logger', () => {
     consoleLogMock = mock.method(console, 'log', () => {});
     consoleErrorMock = mock.method(console, 'error', () => {});
 
-    logger = new Logger();
+    logger = new Logger(testLogsDir);
   });
 
   afterEach(async () => {
@@ -271,7 +271,7 @@ describe('Logger', () => {
     });
 
     it('should resolve immediately if stream is not initialized', async () => {
-      const newLogger = new Logger();
+      const newLogger = new Logger(testLogsDir);
 
       await assert.doesNotReject(async () => {
         await newLogger.close();
@@ -286,7 +286,7 @@ describe('Logger', () => {
       // Wait a bit to ensure timestamp differs
       await new Promise(resolve => setTimeout(resolve, 1100));
 
-      const newLogger = new Logger();
+      const newLogger = new Logger(testLogsDir);
       await newLogger.initialize();
       newLogger.info('Second logger');
       await newLogger.close();
