@@ -17,7 +17,7 @@ export class ProxmoxDownloader {
 
   constructor() {
     this.config = this.loadConfig();
-    this.tmpDir = join(process.cwd(), 'tmp');
+    this.tmpDir = join(__dirname, '..', 'tmp');
   }
 
   private loadConfig(): ProxmoxConfig {

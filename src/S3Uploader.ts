@@ -26,7 +26,7 @@ export class S3Uploader {
     });
 
     this.bucket = config.bucket;
-    this.tmpDir = tmpDir || join(process.cwd(), 'tmp');
+    this.tmpDir = tmpDir || join(__dirname, '..', 'tmp');
   }
 
   private loadConfig(): S3Config {
