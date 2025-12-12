@@ -50,7 +50,7 @@ export class Logger {
    */
   constructor(logDir?: string) {
     const timestamp = this.generateTimestamp();
-    this.logsDir = logDir ?? join(__dirname, '..', 'logs');
+    this.logsDir = logDir ?? join(__dirname, '..', '..', 'logs');
     this.logFilePath = join(this.logsDir, `${timestamp}.log`);
   }
 

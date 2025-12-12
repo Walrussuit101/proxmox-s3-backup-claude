@@ -6,7 +6,7 @@ import { join } from 'path';
 
 describe('Logger', () => {
   let logger: Logger;
-  const testLogsDir = join(__dirname, '..', 'test-logs');
+  const testLogsDir = join(__dirname, '..', '..', 'test-logs');
   let consoleLogMock: any;
   let consoleErrorMock: any;
 

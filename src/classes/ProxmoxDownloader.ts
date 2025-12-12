@@ -1,10 +1,8 @@
-import { exec } from 'child_process';
-import { promisify } from 'util';
+import { execSync } from 'child_process';
 import { mkdir, access } from 'fs/promises';
 import { join } from 'path';
 import { Logger } from './Logger';
 
-const execAsync = promisify(exec);
 
 /**
  * Configuration for connecting to a Proxmox server.
@@ -25,7 +23,9 @@ export interface ProxmoxConfig {
  * ```typescript
  * const logger = new Logger('./logs');
  * await logger.initialize();
- * const downloader = new ProxmoxDownloader(logger);
+ * const downloader = new ProxmoxDownloader(logger); // Uses default ./tmp
+ * // Or with custom directory for testing:
+ * // const downloader = new ProxmoxDownloader(logger, './test-tmp');
  * const files = await downloader.downloadAllFiles();
  * ```
  *
@@ -41,7 +41,7 @@ export interface ProxmoxConfig {
  * - Consider using SSH keys instead for production environments
  *
  * **Edge Cases:**
- * - Downloads files to ../tmp directory relative to compiled output
+ * - Downloads files to ../../tmp directory relative to compiled output (project root)
  * - Continues downloading remaining files even if individual downloads fail
  * - No verification of file integrity after download
  * - No cleanup of tmp directory (files accumulate until manually deleted)
@@ -57,12 +57,13 @@ export class ProxmoxDownloader {
    * **Throws immediately if required environment variables are missing.**
    *
    * @param logger - Logger instance for tracking download operations
+   * @param tmpDir - Optional custom temporary directory path (defaults to ../../tmp from compiled output)
    * @throws {Error} If required environment variables are not set
    */
-  constructor(logger: Logger) {
+  constructor(logger: Logger, tmpDir?: string) {
     this.logger = logger;
     this.config = this.loadConfig();
-    this.tmpDir = join(__dirname, '..', 'tmp');
+    this.tmpDir = tmpDir ?? join(__dirname, '..', '..', 'tmp');
   }
 
   /**
@@ -173,7 +174,7 @@ export class ProxmoxDownloader {
     const command = `sshpass -e ssh ${user}@${host} "ls -1 ${remotePath}"`;
 
     try {
-      const { stdout } = await execAsync(command);
+      const stdout = execSync(command).toString();
       return stdout.trim().split('\n').filter(line => line.length > 0);
     } catch (error) {
       throw new Error(`Failed to list remote files: ${error}`);
@@ -208,7 +209,7 @@ export class ProxmoxDownloader {
     this.logger.info('Downloading file from remote server', { fileName: remoteFileName });
 
     try {
-      await execAsync(command);
+      execSync(command);
       this.logger.info('File download completed', { fileName: remoteFileName, localPath });
       return localPath;
     } catch (error) {

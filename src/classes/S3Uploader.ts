@@ -24,7 +24,9 @@ export interface S3Config {
  * ```typescript
  * const logger = new Logger('./logs');
  * await logger.initialize();
- * const uploader = new S3Uploader(logger);
+ * const uploader = new S3Uploader(logger); // Uses default ./tmp
+ * // Or with custom directory for testing:
+ * // const uploader = new S3Uploader(logger, './test-tmp');
  * const keys = await uploader.uploadAllFiles();
  * ```
  *
@@ -56,7 +58,7 @@ export class S3Uploader {
    * **Throws immediately if required environment variables are missing.**
    *
    * @param logger - Logger instance for tracking upload operations
-   * @param tmpDir - Optional custom temporary directory path (defaults to ../tmp)
+   * @param tmpDir - Optional custom temporary directory path (defaults to ../../tmp from compiled output)
    * @throws {Error} If required AWS environment variables are not set
    */
   constructor(logger: Logger, tmpDir?: string) {
@@ -72,7 +74,7 @@ export class S3Uploader {
     });
 
     this.bucket = config.bucket;
-    this.tmpDir = tmpDir || join(__dirname, '..', 'tmp');
+    this.tmpDir = tmpDir ?? join(__dirname, '..', '..', 'tmp');
   }
 
   /**
