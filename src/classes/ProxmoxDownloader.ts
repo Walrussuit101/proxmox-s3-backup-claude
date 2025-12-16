@@ -267,4 +267,15 @@ export class ProxmoxDownloader {
   getTmpDirectory(): string {
     return this.tmpDir;
   }
+
+  /**
+   * Returns the Proxmox server configuration.
+   *
+   * **Use Case:** Useful for cleanup operations that need to access the remote server.
+   *
+   * @returns Proxmox configuration object containing host, user, and remotePath
+   */
+  getConfig(): ProxmoxConfig {
+    return this.config;
+  }
 }

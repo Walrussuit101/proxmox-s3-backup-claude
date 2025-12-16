@@ -1,6 +1,7 @@
 import { ProxmoxDownloader } from './classes/ProxmoxDownloader';
 import { S3Uploader } from './classes/S3Uploader';
 import { Logger } from './classes/Logger';
+import { FileCleanup } from './classes/FileCleanup';
 
 async function main() {
   const logger = new Logger();
@@ -9,6 +10,7 @@ async function main() {
   try {
     const downloader = new ProxmoxDownloader(logger);
     const uploader = new S3Uploader(logger);
+    const cleanup = new FileCleanup(logger, downloader.getConfig());
 
     logger.info('Starting remote file listing operation');
     const files = await downloader.listRemoteFiles();
@@ -27,6 +29,10 @@ async function main() {
       uploadedCount: uploadedKeys.length,
       keys: uploadedKeys
     });
+
+    logger.info('Starting file cleanup operation');
+    await cleanup.cleanupFiles(downloadedFiles, uploadedKeys);
+    logger.info('File cleanup operation completed');
 
     await logger.close();
   } catch (error) {
