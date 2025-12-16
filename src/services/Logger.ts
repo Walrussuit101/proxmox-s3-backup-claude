@@ -102,7 +102,7 @@ export class Logger {
    * If not called, logs will only appear in the console.
    *
    * **Edge Cases:**
-   * - Safe to call on an already-initialized logger (will create a new stream)
+   * - NOT safe to call twice: calling on an already-initialized logger creates a new stream without closing the old one (resource leak)
    * - Creates parent directories recursively if they don't exist
    * - Uses append mode ('a'), so won't overwrite existing log files
    * - If two loggers have the same filename, they will both append to the same file
@@ -195,7 +195,7 @@ export class Logger {
    * process exits without calling close().
    *
    * **Edge Cases:**
-   * - Safe to call multiple times (subsequent calls resolve immediately)
+   * - Calling multiple times will attempt to end an already-ended stream (behavior depends on Node.js stream implementation)
    * - Safe to call if `initialize()` was never called (no-op)
    * - Does not reject on errors (stream errors should be handled separately)
    *
