@@ -4,7 +4,7 @@
   "main": "src/index.ts",
   "scripts": {
     "start": "tsx --env-file=.env src/index.ts",
-    "test": "tsx --test **/*.spec.ts"
+    "test": "tsx --test tests/**/*.spec.ts"
   },
   "keywords": [],
   "author": "",

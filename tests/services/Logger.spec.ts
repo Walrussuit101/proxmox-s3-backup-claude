@@ -1,6 +1,6 @@
 import { it, describe, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert';
-import { Logger } from './Logger';
+import { Logger } from '../../src/services/Logger';
 import { existsSync, rmSync, mkdirSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 

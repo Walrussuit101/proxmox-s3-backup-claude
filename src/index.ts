@@ -1,7 +1,7 @@
-import { ProxmoxDownloader } from './classes/ProxmoxDownloader';
-import { S3Uploader } from './classes/S3Uploader';
-import { Logger } from './classes/Logger';
-import { FileCleanup } from './classes/FileCleanup';
+import { ProxmoxDownloader } from './services/ProxmoxDownloader';
+import { S3Uploader } from './services/S3Uploader';
+import { Logger } from './services/Logger';
+import { FileCleanup } from './services/FileCleanup';
 
 async function main() {
   const logger = new Logger();

@@ -1,6 +1,6 @@
 import { it, describe, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert';
-import { S3Uploader } from './S3Uploader';
+import { S3Uploader } from '../../src/services/S3Uploader';
 import { existsSync, rmSync, mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 

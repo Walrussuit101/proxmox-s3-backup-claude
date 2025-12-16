@@ -1,6 +1,6 @@
 import { it, describe, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert';
-import { ProxmoxDownloader } from './ProxmoxDownloader';
+import { ProxmoxDownloader } from '../../src/services/ProxmoxDownloader';
 import { existsSync, rmSync, mkdirSync } from 'fs';
 import { join } from 'path';
 import childProcess from 'node:child_process';

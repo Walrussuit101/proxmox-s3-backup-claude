@@ -1,7 +1,7 @@
 import { it, describe, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert';
-import { FileCleanup } from './FileCleanup';
-import { ProxmoxConfig } from './ProxmoxDownloader';
+import { FileCleanup } from '../../src/services/FileCleanup';
+import { ProxmoxConfig } from '../../src/services/ProxmoxDownloader';
 import { existsSync, rmSync, mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import childProcess from 'node:child_process';
